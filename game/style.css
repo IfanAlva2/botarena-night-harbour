@@ -1,0 +1,212 @@
+/* BotArena — night harbour theme. Deep blue water and sky, amber dock lamps,
+   bold container colours, thin UI at the edges so the diorama breathes. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #04101d; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: linear-gradient(180deg, #04101d 0%, #071a2c 55%, #0a2438 100%);
+  color: #f4ecd9;
+  min-height: 100vh;
+}
+h1, h2, h3 { margin: 0 0 8px; }
+h2 { font-size: 20px; letter-spacing: .3px; }
+h3 { font-size: 16px; margin-top: 18px; color: #ffd166; }
+p { line-height: 1.45; }
+code { color: #ffd166; font-family: Consolas, "Lucida Console", monospace; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; flex-wrap: wrap;
+  padding: 8px 22px;
+  background: rgba(4, 16, 29, .92);
+  border-bottom: 3px solid #c98a2d;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand h1 { font-size: 26px; margin: 0; letter-spacing: 1px; }
+.brand p { margin: 0; color: #9fc3d8; font-size: 13px; }
+.brand-mark { display: flex; gap: 3px; align-items: flex-end; }
+.brand-mark span { display: block; width: 14px; border-radius: 2px; }
+.brand-mark span:nth-child(1) { height: 22px; background: #e4572e; }
+.brand-mark span:nth-child(2) { height: 34px; background: #f2a03d; }
+.brand-mark span:nth-child(3) { height: 27px; background: #2a9d8f; }
+
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab {
+  background: #0d2a42; color: #cfe6f2; border: 1px solid #27506e;
+  padding: 9px 16px; border-radius: 999px; cursor: pointer; font-size: 15px;
+}
+.tab:hover { border-color: #ffb340; color: #fff; }
+.tab.is-active { background: #ffb340; color: #231303; border-color: #ffb340; font-weight: 700; }
+
+main { max-width: 1280px; margin: 0 auto; padding: 10px 18px 8px; }
+.screen { display: none; }
+.screen.is-active { display: block; }
+
+.card {
+  background: rgba(10, 32, 50, .88);
+  border: 1px solid #27506e; border-radius: 14px;
+  padding: 16px 18px; margin-bottom: 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+}
+.controls {
+  display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap;
+  padding: 10px 16px; margin-bottom: 12px;
+}
+.controls label {
+  display: flex; flex-direction: column; gap: 5px;
+  font-size: 13px; color: #9fc3d8; font-weight: 600;
+}
+select, input[type="text"], textarea {
+  background: #06182a; color: #f4ecd9; border: 1px solid #35607f;
+  border-radius: 8px; padding: 9px 11px; font-size: 15px;
+}
+select:focus, input[type="text"]:focus, textarea:focus {
+  outline: 2px solid #ffb340; outline-offset: 1px;
+}
+button {
+  background: #123653; color: #eaf4fb; border: 1px solid #35607f;
+  padding: 9px 16px; border-radius: 8px; cursor: pointer; font-size: 15px;
+}
+button:hover { border-color: #ffb340; }
+button.primary { background: #ffb340; color: #231303; border-color: #ffb340; font-weight: 700; }
+button:disabled { opacity: .45; cursor: default; }
+.transport { display: flex; gap: 8px; margin-left: auto; }
+.hint { color: #9fc3d8; font-size: 13.5px; margin: 4px 0 0; flex-basis: 100%; }
+
+.scene-wrap {
+  border: 1px solid #27506e; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .45);
+  background: #071a2c;
+}
+.scene-wrap svg { display: block; width: 100%; height: 418px; }
+
+.seed-board {
+  display: flex; align-items: center; gap: 26px; flex-wrap: wrap;
+  background: linear-gradient(180deg, #10283e, #0a1e30);
+  border: 1px solid #c98a2d; border-radius: 14px;
+  padding: 6px 22px; margin-bottom: 10px;
+}
+.seed-board .label {
+  font-size: 13px; letter-spacing: 2.5px; color: #ffb340; font-weight: 700;
+}
+.seed-board .value {
+  font-family: Consolas, "Lucida Console", monospace;
+  font-size: 40px; font-weight: 700; color: #fff7e0; line-height: 1.05;
+}
+.seed-board .meta { margin-left: auto; text-align: right; color: #cfe6f2; font-size: 16px; }
+.seed-board .meta strong { color: #ffd166; }
+
+.statusline {
+  min-height: 30px; margin: 12px 2px 16px;
+  font-size: 18px; color: #ffe9bd;
+}
+.statusline strong { color: #ffd166; }
+
+.table-card { padding-bottom: 8px; }
+.table-scroll { overflow: auto; max-height: 420px; border-radius: 8px; }
+.table-scroll.tall { max-height: 300px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { padding: 8px 11px; text-align: left; white-space: nowrap; }
+thead th {
+  position: sticky; top: 0; background: #0d2a42; color: #ffd166;
+  font-size: 13px; letter-spacing: .6px; text-transform: uppercase;
+}
+tbody tr { border-top: 1px solid #1d415e; }
+tbody tr:nth-child(even) { background: rgba(18, 54, 83, .45); }
+tbody tr.is-current { background: rgba(255, 179, 64, .22); outline: 1px solid #ffb340; }
+tbody tr.is-future { opacity: .45; }
+#replay-table tbody tr { cursor: pointer; }
+td.num, th.num { text-align: right; }
+.win { color: #7bf1a8; font-weight: 700; }
+.lose { color: #ff9d9d; }
+.bar { height: 12px; border-radius: 6px; background: #123653; min-width: 130px; }
+.bar > div { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #2a9d8f, #ffd166); }
+
+.bot-cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px; margin-bottom: 16px;
+}
+.bot-card {
+  background: rgba(10, 32, 50, .88); border: 1px solid #27506e;
+  border-radius: 14px; padding: 14px 16px;
+}
+.bot-card h3 { margin-top: 0; }
+.bot-card p { color: #cfe6f2; margin: 0; font-size: 14.5px; }
+
+.version-hero {
+  display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.version-hero .card { flex: 1 1 240px; margin-bottom: 0; text-align: center; }
+.version-hero .big {
+  font-family: Consolas, "Lucida Console", monospace;
+  font-size: 52px; font-weight: 700; color: #fff7e0; line-height: 1.1;
+}
+.version-hero .diff-positive { color: #7bf1a8; }
+.version-hero .diff-negative { color: #ff9d9d; }
+
+.dev-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start;
+}
+@media (max-width: 900px) { .dev-grid { grid-template-columns: 1fr; } }
+pre.code {
+  background: #04101d; border: 1px solid #27506e; border-radius: 10px;
+  padding: 14px; overflow: auto; font-size: 13.5px; line-height: 1.5;
+  color: #d8ecf7; font-family: Consolas, "Lucida Console", monospace;
+}
+ul.rules { padding-left: 20px; line-height: 1.55; color: #e6f0f7; }
+textarea { width: 100%; font-family: Consolas, "Lucida Console", monospace; font-size: 12.5px; }
+.button-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; align-items: center; }
+.file-label {
+  background: #123653; border: 1px solid #35607f; border-radius: 8px;
+  padding: 9px 16px; cursor: pointer; font-size: 15px; color: #eaf4fb;
+}
+.file-label input { display: none; }
+.import-status { min-height: 24px; font-size: 15px; }
+.import-status.ok { color: #7bf1a8; }
+.import-status.error { color: #ff9d9d; }
+.dev-bot { border-top: 1px solid #1d415e; padding: 9px 0; }
+.dev-bot strong { color: #ffd166; }
+.dev-bot span { color: #cfe6f2; }
+
+footer {
+  max-width: 1280px; margin: 0 auto; padding: 6px 18px 26px;
+  color: #7fa6bd; font-size: 13.5px;
+}
+
+/* Audit tahap B: seed board never overflows, version tables side by side,
+   developer strip visible on the leaderboard frame. */
+.seed-board { flex-wrap: nowrap; }
+.seed-cell { min-width: 0; flex: 1 1 auto; }
+.hash-cell { flex: 0 0 auto; }
+.seed-board .value {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.seed-board .value.seed-long { font-size: 27px; }
+.seed-board .value.seed-tiny { font-size: 19px; }
+.seed-board .meta { flex: 0 0 auto; }
+
+.version-grid {
+  display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px;
+  align-items: start;
+}
+@media (max-width: 900px) { .version-grid { grid-template-columns: 1fr; } }
+.version-grid .card { margin-bottom: 16px; }
+.version-grid h2 { font-size: 17px; }
+.version-scroll { max-height: 308px; }
+.version-grid table { font-size: 13.5px; }
+.version-grid th, .version-grid td { padding: 5px 8px; }
+#screen-version .controls { margin-bottom: 10px; }
+#screen-version .version-hero { margin-bottom: 12px; }
+#screen-version .version-hero .card { padding: 10px 14px; }
+#screen-version .version-hero .big { font-size: 44px; }
+
+#screen-leaderboard .card { padding: 12px 18px; margin-bottom: 12px; }
+#screen-leaderboard th, #screen-leaderboard td { padding: 6px 11px; }
+.bot-cards { gap: 10px; margin-bottom: 12px; }
+.bot-card { padding: 10px 14px; }
+.bot-card p { font-size: 13.5px; }
+.dev-strip {
+  font-size: 14.5px; line-height: 1.5; color: #e6f0f7;
+  border-color: #c98a2d; padding: 12px 18px;
+}
+.dev-strip strong { color: #ffd166; }
