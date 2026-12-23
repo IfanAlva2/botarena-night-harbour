@@ -435,16 +435,18 @@
         var cls = step === ctl.cursor ? 'is-current'
           : step > ctl.cursor ? 'is-future' : '';
         html += '<tr class="' + cls + '" data-step="' + step + '">' +
-          '<td>' + row.leg + '</td><td>' + (row.index + 1) + '</td>' +
-          '<td>' + row.size + '</td><td>' + row.ceiling + '</td>' +
-          '<td>' + (row.bids[0] === null ? 'pass' : row.bids[0]) +
-            ' <span class="hint">(' + esc(botName(seatBots[0])) + ')</span></td>' +
-          '<td>' + (row.bids[1] === null ? 'pass' : row.bids[1]) +
-            ' <span class="hint">(' + esc(botName(seatBots[1])) + ')</span></td>' +
-          '<td>' + (row.winner ? '<span class="win">' + esc(botName(row.winner)) + '</span>' : '—') + '</td>' +
-          '<td>' + (row.profit ? '+' + row.profit : '0') + '</td>' +
-          '<td>' + esc(row.reason) + '</td>' +
-          '<td>' + row.scoreAfter[0] + ' — ' + row.scoreAfter[1] + '</td></tr>';
+          '<td><strong>L' + row.leg + ' #' + (row.index + 1) + '</strong></td>' +
+          '<td>' + row.size + 'u · ' + row.ceiling + '</td>' +
+          '<td>' + (row.bids[0] === null ? 'pass' : row.bids[0]) + ' · ' +
+            (row.bids[1] === null ? 'pass' : row.bids[1]) + '</td>' +
+          '<td>' + (row.winner
+            ? '<span class="win">' + esc(botName(row.winner)) + '</span> +' + row.profit
+            : '—') + '</td>' +
+          '<td>' + esc(row.reason
+            .replace('both passed — order unfilled', 'both passed')
+            .replace('equal bids — seat 0 priority', 'tie · seat 0')
+            .replace('lower sealed bid', 'lower bid')
+            .replace('opponent passed', 'opp. passed')) + '</td></tr>';
       });
     });
     tbody.innerHTML = html;
@@ -453,6 +455,24 @@
         replay.goTo(Number(tr.getAttribute('data-step')));
       });
     });
+    // Scrubber + position label mirror the cursor; the log panel scrolls so
+    // the active row sits mid-panel with its neighbours visible around it.
+    var scrubber = $('replay-scrubber');
+    if (scrubber) scrubber.value = ctl.cursor;
+    var position = $('replay-position');
+    if (position) {
+      position.textContent = ctl.cursor === 0
+        ? 'sealed · order 0 / 60'
+        : 'leg ' + (ctl.cursor > 30 ? 2 : 1) + ' · order ' + ctl.cursor + ' / 60';
+    }
+    var scroller = document.querySelector('.replay-scroll');
+    var current = tbody.querySelector('tr.is-current');
+    if (scroller && current) {
+      scroller.scrollTop = Math.max(0,
+        current.offsetTop - scroller.clientHeight / 2 + current.offsetHeight / 2);
+    } else if (scroller) {
+      scroller.scrollTop = 0;
+    }
   }
 
   function renderLeaderboard() {
@@ -494,10 +514,8 @@
     var opponents = versionOpponents(botX, botY);
     var result = BA.runVersionComparison(botX, botY, opponents);
     $('version-hint').textContent =
-      'Both versions face the same three opponents (' +
-      opponents.map(botName).join(', ') +
-      ') on the same four seeds. Orders where the result changed are listed ' +
-      'beside the summary; scroll either table for the full list.';
+      'Same three opponents (' + opponents.map(botName).join(', ') +
+      '), same four seeds; changed orders beside the summary — scroll for the full list.';
     var diffClass = result.diff > 0 ? 'diff-positive'
       : result.diff < 0 ? 'diff-negative' : '';
     $('version-summary').innerHTML =
@@ -582,6 +600,9 @@
   $('replay-load').addEventListener('click', function () {
     replay.load($('replay-seed').value.trim() || 'harbour-7',
       $('replay-bot-a').value, $('replay-bot-b').value, 0);
+  });
+  $('replay-scrubber').addEventListener('input', function () {
+    replay.goTo(Number(this.value));
   });
   $('version-run').addEventListener('click', renderVersion);
   $('version-x').addEventListener('change', renderVersion);

@@ -69,20 +69,34 @@
         <button type="button" id="replay-step" title="Step forward">Step ▶</button>
         <button type="button" id="replay-end" title="Jump to end">End ⏭</button>
       </div>
-      <p class="hint">Same seed + same bots = same log, every time. Click any row to jump to that order.</p>
+      <p class="hint">Same seed + same bots = same log, every time. Drag the scrubber or click any log row to jump to that order.</p>
     </div>
-    <div id="replay-scene"></div>
-    <div id="replay-status" class="statusline" aria-live="polite"></div>
-    <div class="card table-card">
-      <h2>Harbour log — why each order was won or lost</h2>
-      <div class="table-scroll">
-        <table id="replay-table">
-          <thead>
-            <tr><th>Leg</th><th>#</th><th>Size</th><th>Ceiling</th><th>Seat 0 bid</th>
-            <th>Seat 1 bid</th><th>Winner</th><th>Profit</th><th>Reason</th><th>Leg score</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+    <div class="replay-head">
+      <div class="replay-cap">▶ REPLAY</div>
+      <div class="replay-scrub">
+        <input id="replay-scrubber" type="range" min="0" max="60" step="1" value="0"
+          aria-label="Replay scrubber, order 0 to 60">
+        <div class="replay-ticks"><span>start</span><span>leg 1 · orders 1–30</span>
+          <span>seats swap</span><span>leg 2 · orders 31–60</span><span>end</span></div>
+      </div>
+      <div class="replay-position" id="replay-position">order 0 / 60</div>
+    </div>
+    <div class="replay-grid">
+      <div class="replay-stage">
+        <div id="replay-scene"></div>
+        <div id="replay-status" class="statusline" aria-live="polite"></div>
+      </div>
+      <div class="card table-card replay-log">
+        <h2>Harbour log — why each order was won or lost</h2>
+        <div class="table-scroll replay-scroll">
+          <table id="replay-table">
+            <thead>
+              <tr><th>Order</th><th>Size · ceil</th><th>Bids seat 0 · 1</th>
+              <th>Winner</th><th>Reason</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>

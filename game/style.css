@@ -210,3 +210,74 @@ footer {
   border-color: #c98a2d; padding: 12px 18px;
 }
 .dev-strip strong { color: #ffd166; }
+
+/* Replay frame: banner + scrubber + log beside the stage, so a still frame
+   reads as a replay, not a second arena shot. Everything fits 1280x800
+   with the footer inside the frame. */
+#screen-replay .controls { margin-bottom: 8px; padding: 8px 16px; }
+#screen-replay .hint { margin-top: 2px; }
+.replay-head {
+  display: flex; align-items: center; gap: 18px;
+  background: linear-gradient(90deg, #3a2403, #10283e 45%, #0a1e30);
+  border: 1px solid #c98a2d; border-radius: 14px;
+  padding: 8px 20px; margin-bottom: 10px;
+}
+.replay-cap {
+  font-size: 34px; font-weight: 800; letter-spacing: 3px;
+  color: #ffb340; white-space: nowrap;
+}
+.replay-scrub { flex: 1 1 auto; min-width: 0; }
+.replay-scrub input[type="range"] {
+  width: 100%; margin: 2px 0 0; accent-color: #ffb340; height: 26px;
+  cursor: pointer;
+}
+.replay-ticks {
+  display: flex; justify-content: space-between;
+  color: #9fc3d8; font-size: 12px; letter-spacing: .4px;
+}
+.replay-position {
+  font-family: Consolas, "Lucida Console", monospace;
+  font-size: 19px; font-weight: 700; color: #fff7e0; white-space: nowrap;
+}
+.replay-grid {
+  display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) { .replay-grid { grid-template-columns: 1fr; } }
+#screen-replay .seed-board { padding: 4px 16px; margin-bottom: 8px; gap: 16px; }
+#screen-replay .seed-board .value { font-size: 30px; }
+#screen-replay .seed-board .value.seed-long { font-size: 22px; }
+#screen-replay .seed-board .value.seed-tiny { font-size: 16px; }
+#screen-replay .seed-board .meta { font-size: 13.5px; }
+#screen-replay .scene-wrap svg { height: 292px; }
+#screen-replay .statusline { min-height: 48px; margin: 8px 2px 0; font-size: 16px; }
+.replay-log { margin-bottom: 0; padding: 12px 14px 8px; }
+.replay-log h2 { font-size: 16.5px; margin-bottom: 8px; }
+.replay-scroll { max-height: 372px; }
+#replay-table { font-size: 13px; }
+#replay-table th, #replay-table td { padding: 5px 7px; }
+#replay-table tbody tr.is-current {
+  background: rgba(255, 179, 64, .38); outline: 2px solid #ffb340;
+  font-weight: 700;
+}
+
+/* Version frame: all 12 summary rows inside the frame, no half-cut row,
+   footer clear of the tables. */
+#screen-version .controls { padding: 8px 16px; margin-bottom: 8px; }
+#screen-version .version-hero { margin-bottom: 10px; }
+#screen-version .version-hero .card { padding: 8px 14px; }
+#screen-version .version-hero .big { font-size: 38px; }
+.version-grid .card { padding: 12px 16px 10px; margin-bottom: 10px; }
+.version-grid h2 { margin-bottom: 6px; }
+.version-scroll { max-height: 356px; }
+.version-grid th, .version-grid td { padding: 3.5px 8px; }
+#screen-replay .seed-board { gap: 12px; padding: 4px 14px; }
+#screen-replay .seed-board .value { font-size: 27px; }
+#screen-replay .seed-board .label { font-size: 11px; letter-spacing: 2px; }
+#screen-replay .seed-board .meta { font-size: 12px; line-height: 1.35; }
+#screen-replay .seed-cell { flex: 0 1 auto; max-width: 44%; }
+#screen-replay .hash-cell { flex: 0 0 auto; }
+.replay-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.replay-grid > * { min-width: 0; }
+#replay-table { font-size: 12.5px; }
+#replay-table th, #replay-table td { padding: 5px 6px; }
