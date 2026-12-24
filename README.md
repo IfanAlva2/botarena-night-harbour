@@ -62,8 +62,9 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
    three opponents (chosen so neither version faces itself) on the same four
    seeds, see the score difference and the list of orders where the result
    changed, side by side.
-5. **Developer** — the bot interface, plus JSON export and import of a full
-   duel log. Import replays seed + bots and rejects any log whose version,
+5. **Developer** — the bot interface, a paste-a-bot panel that enters your
+   bot config into an exhibition league against every built-in bot, plus JSON
+   export and import of a full duel log. Import replays seed + bots and rejects any log whose version,
    orders, rows, totals, winner or hash do not match.
 
 ## Bot interface
@@ -87,16 +88,25 @@ const myBot = {
 };
 ```
 
+## Paste a bot (no code changes)
+
+On the Developer screen, paste a bot config as JSON —
+`{ "name": "HarbourFox", "margin": 5, "minProfit": 3 }` — and press
+**Enter exhibition league**. `margin` is the points it bids above cost
+(3/unit); it passes when profit would fall below `minProfit`. It faces every
+built-in bot on eight seeds, both seat orders, and reports W/D/L, league
+points and average score. Config only: pasted code is never evaluated.
+
 ## How to add a bot
 
 Add the object to the `BOTS` array in `game/engine.js`. It immediately joins
 the Arena and Replay selectors, the round-robin leaderboard, the version
 comparison and the developer page. Keep it deterministic: derive any
 randomness from `state.seed`, `state.leg` and `state.orderIndex` (see
-Zufall-fix), never from `Math.random()` or the clock, or replays will drift.
+Dicey), never from `Math.random()` or the clock, or replays will drift.
 
 Built-in bots: **Sprint** (volume), **Marge** (margin), **Taktik v1**
-(adaptive), **Taktik v2** (retuned adaptive), **Zufall-fix** (seeded
+(adaptive), **Taktik v2** (retuned adaptive), **Dicey** (seeded
 pseudo-random) and **Kapten** (steady mid bids).
 
 ## Files
