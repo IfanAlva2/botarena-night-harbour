@@ -113,7 +113,7 @@
       bid: function (state) { return adaptiveBid(state, TAKTIK_V2); }
     },
     {
-      id: 'zufall', name: 'Zufall-fix',
+      id: 'zufall', name: 'Dicey',
       role: 'Seeded pseudo-random — the dice decide the bid, the seed fixes the dice: same seed, same bids, every replay.',
       bid: function (state) {
         var roll = seededRng(
@@ -201,6 +201,26 @@
     return first + second;
   }
 
+  // A developer bot from a pasted config: {name, margin, minProfit}.
+  // margin = points bid above cost (3/unit); it passes below minProfit.
+  // Config only, never evaluated code, so a pasted bot cannot run scripts.
+  function botFromConfig(config) {
+    if (!config || typeof config !== 'object') throw new Error('bot config must be an object');
+    var name = String(config.name || 'My Bot').slice(0, 24) || 'My Bot';
+    var margin = Math.max(1, Math.min(20, Math.round(Number(config.margin) || 2)));
+    var minProfit = Math.max(1, Math.min(25, Math.round(Number(config.minProfit) || 1)));
+    return {
+      id: 'custom', name: name, role: 'Developer bot from a pasted config.',
+      bid: function (state) {
+        if (state.capacity < state.size) return null;
+        var bid = COST_PER_UNIT * state.size + margin;
+        if (bid > state.ceiling) bid = state.ceiling;
+        if (bid - COST_PER_UNIT * state.size < minProfit) return null;
+        return bid;
+      }
+    };
+  }
+
   function runDuel(seed, botAId, botBId) {
     seed = String(seed);
     var botA = botById(botAId);
@@ -257,6 +277,33 @@
       return b.points - a.points || b.averageScore - a.averageScore ||
         (a.id < b.id ? -1 : 1);
     });
+  }
+
+  // Exhibition league for a developer bot: it faces every built-in bot on
+  // every seed (each duel already plays both seat orders). The built-in
+  // league table above is untouched.
+  function runExhibition(customBot, seeds) {
+    seeds = seeds || ['harbour-1', 'harbour-2', 'harbour-3', 'harbour-4',
+      'harbour-5', 'harbour-6', 'harbour-7', 'harbour-8'];
+    var row = { id: customBot.id, name: customBot.name, wins: 0, draws: 0,
+      losses: 0, points: 0, totalScore: 0, duels: 0, perOpponent: [] };
+    BOTS.forEach(function (bot) {
+      var sub = { opponent: bot.id, wins: 0, draws: 0, losses: 0, points: 0 };
+      seeds.forEach(function (seed) {
+        var orders = ordersForSeed(seed);
+        var leg1 = playLeg(seed, orders, [customBot, bot], 1);
+        var leg2 = playLeg(seed, orders, [bot, customBot], 2);
+        var mine = leg1.score[0] + leg2.score[1];
+        var theirs = leg1.score[1] + leg2.score[0];
+        row.duels++; row.totalScore += mine;
+        if (mine > theirs) { row.wins++; sub.wins++; row.points += 3; sub.points += 3; }
+        else if (mine === theirs) { row.draws++; sub.draws++; row.points++; sub.points++; }
+        else { row.losses++; sub.losses++; }
+      });
+      row.perOpponent.push(sub);
+    });
+    row.averageScore = row.totalScore / row.duels;
+    return row;
   }
 
   function runVersionComparison(botXId, botYId, opponentIds, seeds) {
@@ -369,6 +416,8 @@
     isValidBid: isValidBid,
     runDuel: runDuel,
     runLeaderboard: runLeaderboard,
+    botFromConfig: botFromConfig,
+    runExhibition: runExhibition,
     runVersionComparison: runVersionComparison,
     exportDuelLogJSON: exportDuelLogJSON,
     importDuelLogJSON: importDuelLogJSON,

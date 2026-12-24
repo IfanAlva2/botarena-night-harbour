@@ -44,7 +44,7 @@
         <button type="button" id="arena-step" title="Step forward">Step ▶</button>
         <button type="button" id="arena-end" title="Jump to end">End ⏭</button>
       </div>
-      <p class="hint">30 orders, played twice with seats swapped. Equal bids go to <strong>seat 0</strong>.</p>
+      <p class="hint"><strong>Lowest sealed bid wins</strong> · 30 orders, twice, seats swapped · equal bids go to <strong>seat 0</strong> · profit = bid − 3 × size</p>
     </div>
     <div id="arena-scene"></div>
     <div id="arena-status" class="statusline" aria-live="polite"></div>
@@ -119,12 +119,17 @@
       League points: 3 per win, 1 per draw.</p>
     </div>
     <div class="bot-cards" id="leaderboard-bots"></div>
-    <div class="card dev-strip">
-      <strong>Developer:</strong> a bot is <code>bid(state) → integer bid | null</code>
-      (state shows only its own capacity, score and the order — never the rival bid).
-      Logs move as JSON via <code>exportDuelLogJSON(log)</code> and
-      <code>importDuelLogJSON(text)</code>, which replays seed + bots and rejects
-      any tampered order, row, total, winner or hash. Full interface on the Developer screen.
+    <div class="card dev-strip dev-proof">
+      <div class="dev-proof-code">
+        <strong>Developer:</strong> paste a bot, it enters the league.
+        <code>bid(state) → integer bid | null</code> — state shows only its own
+        capacity, score and the order, never the rival bid.
+        <pre class="code">{ "name": "HarbourFox", "margin": 5, "minProfit": 3 }</pre>
+      </div>
+      <div class="dev-proof-result" id="dev-proof-result">Entering HarbourFox in the exhibition league…</div>
+      <div class="dev-proof-logs">Logs move as JSON via <code>exportDuelLogJSON(log)</code>
+        and <code>importDuelLogJSON(text)</code>, which replays seed + bots and rejects
+        any tampered order, row, total, winner or hash. Paste your own bot on the Developer screen.</div>
     </div>
   </section>
 
@@ -200,6 +205,17 @@
           <li>Winner spends capacity, earns bid − 3 × size. No valid bid: order unfilled.</li>
           <li>Same seed + same bots always produce the identical log and hash.</li>
         </ul>
+        <h3>Paste a bot — enter the exhibition league</h3>
+        <p>Paste a bot config as JSON. <code>margin</code> is the points it bids
+        above cost (3/unit); it passes when the profit would fall below
+        <code>minProfit</code>. It then faces every built-in bot on eight seeds,
+        both seat orders. Config only — pasted code is never evaluated.</p>
+        <textarea id="custom-bot-json" rows="3" spellcheck="false"
+          aria-label="Paste a bot config as JSON">{ "name": "HarbourFox", "margin": 5, "minProfit": 3 }</textarea>
+        <div class="button-row">
+          <button type="button" id="custom-bot-enter" class="primary">Enter exhibition league</button>
+        </div>
+        <p id="custom-bot-result" class="import-status" aria-live="polite"></p>
         <h3>Built-in bots</h3>
         <div id="developer-bots"></div>
       </div>

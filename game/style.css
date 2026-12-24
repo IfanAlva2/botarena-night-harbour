@@ -281,3 +281,74 @@ footer {
 .replay-grid > * { min-width: 0; }
 #replay-table { font-size: 12.5px; }
 #replay-table th, #replay-table td { padding: 5px 6px; }
+
+/* Cover-frame hierarchy: chrome shrinks, the diorama takes the frame.
+   Controls sit on one line, the scene renders at its native aspect, and
+   the status line + footer stay inside a 1280x800 frame. */
+.topbar { padding: 5px 22px; }
+.brand h1 { font-size: 23px; }
+.brand p { font-size: 12px; }
+.tab { padding: 7px 14px; font-size: 14px; }
+main { padding: 7px 18px 4px; }
+.controls { align-items: center; gap: 10px; padding: 7px 14px; margin-bottom: 8px; }
+.controls label { flex-direction: row; align-items: center; gap: 7px; }
+.controls select, .controls input[type="text"] { padding: 6px 9px; font-size: 14px; }
+.controls button { padding: 7px 13px; font-size: 14px; }
+.controls .hint { flex-basis: 100%; margin: 0; font-size: 13px; }
+.controls .hint strong { color: #ffd166; }
+#screen-arena .hint { font-size: 14px; }
+.seed-board { padding: 4px 20px; margin-bottom: 8px; }
+.seed-board .value { font-size: 36px; }
+.scene-wrap svg { height: 470px; }
+.statusline { min-height: 26px; margin: 8px 2px 6px; font-size: 17px; }
+footer { padding: 2px 18px 10px; }
+#screen-replay .scene-wrap svg { height: 318px; }
+#screen-replay .statusline { min-height: 44px; }
+.replay-scroll { max-height: 398px; }
+
+/* Iris-filtered round: developer proof panel, champion hero, larger
+   version rows, fewer replay log rows with a bigger seed/hash board. */
+.dev-proof { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 16px; align-items: center; }
+.dev-proof pre.code { margin: 8px 0 0; padding: 8px 10px; font-size: 13px; }
+.dev-proof-result {
+  background: rgba(29, 122, 79, .22); border: 1px solid #2a9d8f;
+  border-radius: 10px; padding: 12px 14px; font-size: 15px; line-height: 1.5;
+}
+.dev-proof-result strong { color: #7bf1a8; }
+.dev-proof-logs { color: #cfe6f2; font-size: 13.5px; line-height: 1.5; }
+@media (max-width: 900px) { .dev-proof { grid-template-columns: 1fr; } }
+#leaderboard-table tr.champion {
+  background: linear-gradient(90deg, rgba(255,179,64,.30), rgba(255,179,64,.08));
+  outline: 1px solid #ffb340; font-size: 16.5px;
+}
+#leaderboard-table tr.champion td { padding-top: 9px; padding-bottom: 9px; }
+.version-grid table { font-size: 14px; }
+.version-grid th, .version-grid td { padding: 4.5px 8px; }
+#screen-replay .seed-board .value { font-size: 30px; }
+#replay-table { font-size: 13.5px; }
+#replay-table th, #replay-table td { padding: 6px 7px; }
+.replay-scroll { max-height: 356px; }
+#screen-leaderboard .card { padding: 10px 16px; margin-bottom: 10px; }
+#screen-leaderboard th, #screen-leaderboard td { padding: 5px 11px; }
+#leaderboard-table tr.champion td { padding-top: 7px; padding-bottom: 7px; }
+.bot-cards { gap: 8px; margin-bottom: 10px; }
+.bot-card { padding: 8px 12px; }
+.bot-card h3 { font-size: 15px; margin-bottom: 4px; }
+.bot-card p { font-size: 12.5px; line-height: 1.35; }
+.dev-proof { padding: 10px 16px; }
+.version-grid table { font-size: 13.5px; }
+.version-grid th, .version-grid td { padding: 4px 8px; }
+#screen-version .version-hero .big { font-size: 36px; }
+.version-scroll { max-height: 368px; }
+
+/* Iris 88 round: replay seed/hash bigger, version rows whole in frame. */
+#screen-replay .seed-board { gap: 10px; padding: 4px 12px; }
+#screen-replay .seed-board .value { font-size: 34px; }
+#screen-replay .seed-board .value.seed-long { font-size: 26px; }
+#screen-replay .seed-board .value.seed-tiny { font-size: 18px; }
+#screen-replay .seed-cell { flex: 0 0 auto; max-width: none; }
+#screen-replay .seed-board .meta { font-size: 11.5px; }
+.version-scroll { max-height: 352px; }
+.version-grid table { font-size: 13px; }
+.version-grid th, .version-grid td { padding: 3px 8px; }
+#screen-version .version-hero .big { font-size: 34px; }

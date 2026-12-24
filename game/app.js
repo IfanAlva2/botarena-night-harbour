@@ -44,6 +44,14 @@
     return out;
   }
 
+function shade(hex, f) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = Math.min(255, Math.round(((n >> 16) & 255) * f));
+    var g = Math.min(255, Math.round(((n >> 8) & 255) * f));
+    var b = Math.min(255, Math.round((n & 255) * f));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
   function deckSlots(x, y, used, highlightLast) {
     var out = '';
     for (var row = 0; row < 3; row++) {
@@ -55,10 +63,16 @@
           var color = CONTAINER_COLORS[slot % CONTAINER_COLORS.length];
           var glow = highlightLast && slot === used - 1
             ? ' stroke="#ffe9bd" stroke-width="3"' : ' stroke="rgba(0,0,0,.35)" stroke-width="1"';
-          out += '<g><rect x="' + sx + '" y="' + sy + '" width="38" height="24" rx="3" fill="' + color + '"' + glow + '/>' +
-            '<path d="M' + (sx + 8) + ' ' + sy + 'v24M' + (sx + 19) + ' ' + sy + 'v24M' + (sx + 30) + ' ' + sy + 'v24" stroke="rgba(0,0,0,.28)" stroke-width="2"/></g>';
+          // pseudo-3D box: lit top face, shaded right face, ribbed front
+          out += '<g><polygon points="' + sx + ',' + sy + ' ' + (sx + 6) + ',' + (sy - 6) + ' ' +
+            (sx + 44) + ',' + (sy - 6) + ' ' + (sx + 38) + ',' + sy + '" fill="' + shade(color, 1.35) + '"/>' +
+            '<polygon points="' + (sx + 38) + ',' + sy + ' ' + (sx + 44) + ',' + (sy - 6) + ' ' +
+            (sx + 44) + ',' + (sy + 18) + ' ' + (sx + 38) + ',' + (sy + 24) + '" fill="' + shade(color, 0.62) + '"/>' +
+            '<rect x="' + sx + '" y="' + sy + '" width="38" height="24" rx="2" fill="' + color + '"' + glow + '/>' +
+            '<path d="M' + (sx + 8) + ' ' + sy + 'v24M' + (sx + 19) + ' ' + sy + 'v24M' + (sx + 30) + ' ' + sy + 'v24" stroke="rgba(0,0,0,.28)" stroke-width="2"/>' +
+            '<rect x="' + sx + '" y="' + sy + '" width="38" height="5" fill="rgba(255,255,255,.20)"/></g>';
         } else {
-          out += '<rect x="' + sx + '" y="' + sy + '" width="38" height="24" rx="3" fill="rgba(20,52,78,.55)" stroke="#35607f" stroke-dasharray="4 3"/>';
+          out += '<rect x="' + sx + '" y="' + sy + '" width="38" height="24" rx="3" fill="rgba(16,44,68,.45)" stroke="#35607f" stroke-dasharray="4 3"/>';
         }
       }
     }
@@ -72,33 +86,55 @@
     var nameX = left ? 66 : 1178;
     var anchor = left ? 'start' : 'end';
     var used = BA.START_CAPACITY - capacity;
+    // two different vessels: left a warm rust-red feeder with a raked bow
+    // pointing centre, right a deep-teal ship with a raised forecastle
     var hull = left
-      ? 'M36 336 L420 336 L386 392 L86 392 Z'
-      : 'M824 336 L1208 336 L1158 392 L858 392 Z';
+      ? 'M30 336 L428 336 L372 394 L84 394 Z'
+      : 'M816 336 L1214 336 L1160 394 L872 394 Z';
+    var hullFill = left ? 'url(#hullL)' : 'url(#hullR)';
+    var trim = left ? '#ff8c42' : '#2ec4b6';
+    var cabinX = left ? 44 : 1146;
+    var cabin = '<g>' +
+      '<rect x="' + cabinX + '" y="252" width="52" height="84" rx="5" fill="#0d2a42" stroke="' + trim + '" stroke-width="1.5"/>' +
+      '<rect x="' + (cabinX + 7) + '" y="262" width="38" height="16" rx="3" fill="#ffd166"/>' +
+      '<path d="M' + (cabinX + 19) + ' 262v16M' + (cabinX + 32) + ' 262v16" stroke="#0d2a42" stroke-width="3"/>' +
+      '<circle cx="' + (cabinX + 15) + '" cy="296" r="5" fill="#ffe9bd"/><circle cx="' + (cabinX + 37) + '" cy="296" r="5" fill="#ffe9bd"/>' +
+      '<circle cx="' + (cabinX + 15) + '" cy="318" r="5" fill="#9fc3d8"/><circle cx="' + (cabinX + 37) + '" cy="318" r="5" fill="#ffe9bd"/>' +
+      '<rect x="' + (cabinX + 16) + '" y="228" width="20" height="26" rx="3" fill="#123653" stroke="' + trim + '"/>' +
+      '<rect x="' + (cabinX + 16) + '" y="228" width="20" height="7" fill="' + trim + '"/>' +
+      '<circle cx="' + (cabinX + 26) + '" cy="216" r="7" fill="#cfe6f2" opacity="0.35"/>' +
+      '<circle cx="' + (cabinX + 34) + '" cy="202" r="10" fill="#cfe6f2" opacity="0.22"/>' +
+      '<circle cx="' + (cabinX + 46) + '" cy="186" r="13" fill="#cfe6f2" opacity="0.14"/></g>';
     var portholes = '';
     for (var i = 0; i < 7; i++) {
       var px = hullX + 70 + i * 44;
-      portholes += '<circle cx="' + px + '" cy="368" r="5" fill="#ffd166" opacity="0.85"/>' +
-        '<rect x="' + (px - 9) + '" y="402" width="18" height="4" rx="2" fill="#ffb340" opacity="0.28"/>';
+      portholes += '<circle cx="' + px + '" cy="368" r="5" fill="#ffd166" opacity="0.9"/>' +
+        '<rect x="' + (px - 9) + '" y="404" width="18" height="4" rx="2" fill="#ffb340" opacity="0.30"/>';
     }
     var reflection = '';
     for (var j = 0; j < Math.min(used, 12); j++) {
       var rx = deckX + (j % 8) * 42;
-      reflection += '<rect x="' + rx + '" y="' + (400 + Math.floor(j / 8) * 13) +
+      reflection += '<rect x="' + rx + '" y="' + (402 + Math.floor(j / 8) * 13) +
         '" width="34" height="5" rx="2" fill="' +
         CONTAINER_COLORS[j % CONTAINER_COLORS.length] + '" opacity="0.20"/>';
     }
+    var wake = '<g stroke="#9fc3d8" stroke-width="2.5" opacity="0.35" stroke-linecap="round" fill="none">' +
+      '<path d="M' + (hullX + 30) + ' 398 q60 8 130 0M' + (hullX + 190) + ' 406 q70 8 140 0"/></g>';
+    var labelW = Math.max(botName(botId).length * 19, seat === 0 ? 196 : 84) + 28;
+    var labelX = left ? nameX - 14 : nameX - labelW + 14;
     return '<g>' +
-      '<text x="' + nameX + '" y="196" text-anchor="' + anchor + '" font-size="30" font-weight="700" fill="#fff7e0">' +
+      cabin + deckSlots(deckX, 238, used, wonLast) +
+      '<rect x="' + labelX + '" y="160" width="' + labelW + '" height="72" rx="12" ' +
+        'fill="rgba(4,20,34,0.92)" stroke="' + trim + '" stroke-width="1.5"/>' +
+      '<text x="' + nameX + '" y="196" text-anchor="' + anchor + '" font-size="32" font-weight="700" fill="#fff7e0">' +
         esc(botName(botId)) + '</text>' +
       '<text x="' + nameX + '" y="222" text-anchor="' + anchor + '" font-size="17" fill="#9fc3d8">' +
         'seat ' + seat + (seat === 0 ? ' \u00b7 wins equal bids' : '') + '</text>' +
-      deckSlots(deckX, 238, used, wonLast) +
-      '<path d="' + hull + '" fill="url(#hull)" stroke="#4a7ea3" stroke-width="2"/>' +
-      '<path d="M' + (hullX + 18) + ' 344 L' + (hullX + 366) + ' 344" stroke="#ffb340" stroke-width="3" opacity="0.75"/>' +
+      '<path d="' + hull + '" fill="' + hullFill + '" stroke="' + trim + '" stroke-width="2"/>' +
+      '<path d="M' + (hullX + 18) + ' 344 L' + (hullX + 366) + ' 344" stroke="' + trim + '" stroke-width="3" opacity="0.8"/>' +
       '<rect x="' + (hullX + 30) + '" y="382" width="330" height="7" rx="3" fill="#c98a2d" opacity="0.9"/>' +
-      portholes + reflection +
-      '<text x="' + nameX + '" y="428" text-anchor="' + anchor + '" font-size="24" font-weight="700" fill="#ffd166">' +
+      portholes + reflection + wake +
+      '<text x="' + nameX + '" y="428" text-anchor="' + anchor + '" font-size="26" font-weight="700" fill="#ffd166">' +
         'leg score ' + score + '</text>' +
       '<text x="' + nameX + '" y="452" text-anchor="' + anchor + '" font-size="17" fill="#cfe6f2">' +
         'capacity left ' + capacity + ' / 24 \u00b7 deck ' + used + ' filled</text>' +
@@ -110,9 +146,13 @@
     var mastX = left ? 150 : 1094;
     var jibEndX = left ? 520 : 724;
     var dir = left ? 1 : -1;
-    var topY = 92;
-    var jibY = 128;
-    // truss diagonals along the jib
+    var topY = left ? 84 : 66;
+    var jibY = left ? 126 : 104;
+    // left crane: amber luffing crane with a hanging load and floodlight;
+    // right crane: teal hammerhead with string lights along the jib
+    var steel = left ? '#b45a1b' : '#14666b';
+    var steelDark = left ? '#7a3c10' : '#0c454a';
+    var accent = left ? '#ffb340' : '#2ec4b6';
     var truss = '';
     for (var i = 0; i < 6; i++) {
       var x1 = mastX + dir * (30 + i * 56);
@@ -120,43 +160,57 @@
       var y1 = topY + 4 + i * 5;
       var y2 = topY + 22 + i * 5;
       truss += '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 +
-        'M' + x1 + ' ' + y2 + ' L' + x2 + ' ' + y1 + '" stroke="#35607f" stroke-width="3" fill="none"/>';
+        'M' + x1 + ' ' + y2 + ' L' + x2 + ' ' + y1 + '" stroke="' + steelDark + '" stroke-width="3" fill="none"/>';
     }
-    // trolley + cable + hook above the deck
-    var trolleyX = mastX + dir * 250;
+    var trolleyX = mastX + dir * (left ? 215 : 265);
     var trolleyY = topY + 24;
-    return '<g>' +
-      // dock lamp glow behind the crane foot
+    var load = left
+      ? '<rect x="' + (trolleyX - 24) + '" y="204" width="48" height="30" rx="3" fill="#e4572e" stroke="#ffe9bd" stroke-width="1.5"/>' +
+        '<path d="M' + (trolleyX - 12) + ' 204v30M' + trolleyX + ' 204v30M' + (trolleyX + 12) + ' 204v30" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/>'
+      : '<path d="M' + trolleyX + ' 168 L' + (trolleyX - 26) + ' 196M' + trolleyX + ' 168 L' + (trolleyX + 26) + ' 196" stroke="#9fc3d8" stroke-width="2.5" fill="none"/>' +
+        '<rect x="' + (trolleyX - 30) + '" y="196" width="60" height="10" rx="3" fill="#ffd166" stroke="#7a3c10"/>' +
+        '<circle cx="' + trolleyX + '" cy="166" r="6" fill="#2ec4b6"/>';
+    var stringLights = '';
+    if (!left) {
+      for (var k = 0; k < 8; k++) {
+        var lx = mastX + dir * (40 + k * 46);
+        var ly = topY + 30 + k * 5;
+        stringLights += '<circle cx="' + lx + '" cy="' + ly + '" r="4" fill="#ffd166"/>' +
+          '<circle cx="' + lx + '" cy="' + ly + '" r="9" fill="#ffb340" opacity="0.18"/>';
+      }
+    }
+    var flood = left
+      ? '<polygon points="' + (mastX - 58) + ',286 ' + (mastX + 130) + ',336 ' + (mastX - 190) + ',336" fill="#ffb340" opacity="0.10"/>'
+      : '<polygon points="' + (mastX + 58) + ',286 ' + (mastX - 130) + ',336 ' + (mastX + 190) + ',336" fill="#2ec4b6" opacity="0.08"/>';
+    return '<g>' + flood +
       '<circle cx="' + (mastX - dir * 58) + '" cy="300" r="34" fill="#ffb340" opacity="0.13"/>' +
       '<path d="M' + (mastX - dir * 58) + ' 336 L' + (mastX - dir * 58) + ' 292" stroke="#27506e" stroke-width="5"/>' +
       '<circle cx="' + (mastX - dir * 58) + '" cy="286" r="8" fill="#ffd166"/>' +
-      // A-frame legs with cross braces
-      '<g stroke="#2c5a7c" stroke-width="11" stroke-linecap="round" fill="none">' +
-      '<path d="M' + (mastX - 40) + ' 336 L' + mastX + ' ' + topY + '"/>' +
-      '<path d="M' + (mastX + 40) + ' 336 L' + mastX + ' ' + topY + '"/></g>' +
-      '<g stroke="#35607f" stroke-width="4" fill="none">' +
-      '<path d="M' + (mastX - 30) + ' 272 L' + (mastX + 30) + ' 272"/>' +
-      '<path d="M' + (mastX - 30) + ' 272 L' + (mastX + 20) + ' 208"/>' +
-      '<path d="M' + (mastX + 30) + ' 272 L' + (mastX - 20) + ' 208"/>' +
+      '<g stroke="' + steel + '" stroke-width="12" stroke-linecap="round" fill="none">' +
+      '<path d="M' + (mastX - 42) + ' 336 L' + mastX + ' ' + topY + '"/>' +
+      '<path d="M' + (mastX + 42) + ' 336 L' + mastX + ' ' + topY + '"/></g>' +
+      '<g stroke="' + steelDark + '" stroke-width="4" fill="none">' +
+      '<path d="M' + (mastX - 31) + ' 272 L' + (mastX + 31) + ' 272"/>' +
+      '<path d="M' + (mastX - 31) + ' 272 L' + (mastX + 20) + ' 208"/>' +
+      '<path d="M' + (mastX + 31) + ' 272 L' + (mastX - 20) + ' 208"/>' +
       '<path d="M' + (mastX - 20) + ' 208 L' + (mastX + 20) + ' 208"/></g>' +
-      // jib: two chords + truss, counter-jib + counterweight
-      '<g stroke="#2c5a7c" stroke-width="9" stroke-linecap="round" fill="none">' +
+      '<g stroke="' + steel + '" stroke-width="10" stroke-linecap="round" fill="none">' +
       '<path d="M' + mastX + ' ' + topY + ' L' + jibEndX + ' ' + jibY + '"/>' +
       '<path d="M' + mastX + ' ' + topY + ' L' + (mastX - dir * 92) + ' 138"/></g>' +
       '<path d="M' + mastX + ' ' + (topY + 20) + ' L' + jibEndX + ' ' + (jibY + 16) +
-        '" stroke="#27506e" stroke-width="6" fill="none"/>' + truss +
-      '<path d="M' + (mastX - dir * 92) + ' 136 L' + (mastX - dir * 92) + ' 146" stroke="#35607f" stroke-width="4"/>' +
-      '<rect x="' + (mastX - dir * 92 - 11) + '" y="146" width="22" height="32" rx="4" fill="#123653" stroke="#35607f"/>' +
+        '" stroke="' + steelDark + '" stroke-width="6" fill="none"/>' + truss + stringLights +
+      '<path d="M' + (mastX - dir * 92) + ' 136 L' + (mastX - dir * 92) + ' 146" stroke="' + steelDark + '" stroke-width="4"/>' +
+      '<rect x="' + (mastX - dir * 92 - 11) + '" y="146" width="22" height="32" rx="4" fill="#123653" stroke="' + accent + '"/>' +
       '<path d="M' + mastX + ' ' + (topY + 6) + ' L' + jibEndX + ' ' + (jibY + 4) +
-        '" stroke="#ffb340" stroke-width="2" opacity="0.65" fill="none"/>' +
-      // operator cabin with lit window
-      '<rect x="' + (mastX + dir * 6 - (dir < 0 ? 34 : 0)) + '" y="104" width="34" height="30" rx="4" fill="#0d2a42" stroke="#ffb340" stroke-width="2"/>' +
-      '<rect x="' + (mastX + dir * 12 - (dir < 0 ? 34 : 0)) + '" y="110" width="22" height="13" rx="2" fill="#ffd166"/>' +
-      // trolley, cable, hook
-      '<rect x="' + (trolleyX - 11) + '" y="' + trolleyY + '" width="22" height="13" rx="3" fill="#c98a2d"/>' +
-      '<path d="M' + trolleyX + ' ' + (trolleyY + 13) + ' L' + trolleyX + ' 196" stroke="#9fc3d8" stroke-width="2.5"/>' +
-      '<path d="M' + (trolleyX - 16) + ' 196 L' + (trolleyX + 16) + ' 196" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>' +
-      '<circle cx="' + mastX + '" cy="86" r="7" fill="#ffb340"/>' +
+        '" stroke="' + accent + '" stroke-width="2" opacity="0.8" fill="none"/>' +
+      '<rect x="' + (mastX + dir * 6 - (dir < 0 ? 38 : 0)) + '" y="' + (topY + 14) + '" width="38" height="34" rx="5" fill="#0d2a42" stroke="' + accent + '" stroke-width="2"/>' +
+      '<rect x="' + (mastX + dir * 12 - (dir < 0 ? 38 : 0)) + '" y="' + (topY + 20) + '" width="26" height="15" rx="2" fill="#ffd166"/>' +
+      '<circle cx="' + (mastX + dir * 25 - (dir < 0 ? 38 : 0)) + '" cy="' + (topY + 28) + '" r="4" fill="#231303"/>' +
+      '<rect x="' + (trolleyX - 11) + '" y="' + trolleyY + '" width="22" height="13" rx="3" fill="' + accent + '"/>' +
+      '<path d="M' + trolleyX + ' ' + (trolleyY + 13) + ' L' + trolleyX + ' ' + (left ? 204 : 166) + '" stroke="#9fc3d8" stroke-width="2.5"/>' +
+      load +
+      '<circle cx="' + mastX + '" cy="' + (topY - 6) + '" r="7" fill="' + accent + '"/>' +
+      '<circle cx="' + mastX + '" cy="' + (topY - 6) + '" r="14" fill="' + accent + '" opacity="0.22"/>' +
       '<circle cx="' + jibEndX + '" cy="' + jibY + '" r="5" fill="#ffd166"/>' +
       '</g>';
   }
@@ -168,13 +222,24 @@
       ? (bid === null ? 'PASS' : String(bid))
       : '?';
     var sub = revealed ? (bid === null ? 'no bid' : 'sealed bid') : 'sealed';
-    return '<g>' +
-      '<rect x="' + x + '" y="186" width="132" height="88" rx="10" fill="#f4ecd9" stroke="' + stroke + '" stroke-width="' + width + '"/>' +
-      '<path d="M' + x + ' 196 L' + (x + 66) + ' 238 L' + (x + 132) + ' 196" fill="none" stroke="#c98a2d" stroke-width="3"/>' +
+    var ribbon = isWinner && revealed
+      ? '<g><polygon points="' + (x + 8) + ',190 ' + (x + 124) + ',190 ' + (x + 114) + ',208 ' + (x + 18) + ',208" fill="#1d7a4f"/>' +
+        '<text x="' + (x + 66) + '" y="204" text-anchor="middle" font-size="13" font-weight="800" fill="#eafff2">WINNER</text></g>'
+      : '';
+    var glow = isWinner && revealed
+      ? '<rect x="' + (x - 8) + '" y="178" width="148" height="104" rx="14" fill="#7bf1a8" opacity="0.16"/>'
+      : '';
+    var dim = revealed && !isWinner ? ' opacity="0.82"' : '';
+    return '<g' + dim + '>' + glow +
+      '<rect x="' + x + '" y="190" width="132" height="88" rx="10" fill="#f7efdb" stroke="' + stroke + '" stroke-width="' + width + '"/>' +
+      '<path d="M' + x + ' 200 L' + (x + 66) + ' 240 L' + (x + 132) + ' 200" fill="none" stroke="#c98a2d" stroke-width="3"/>' +
+      '<path d="M' + x + ' 278 L' + (x + 48) + ' 240M' + (x + 132) + ' 278 L' + (x + 84) + ' 240" stroke="#d9c69a" stroke-width="2.5" fill="none"/>' +
+      '<circle cx="' + (x + 66) + '" cy="254" r="11" fill="#b3392e" stroke="#7e241c" stroke-width="2"/>' +
+      '<text x="' + (x + 66) + '" y="259" text-anchor="middle" font-size="11" font-weight="800" fill="#ffe9bd">\u2693</text>' +
       '<text x="' + (x + 66) + '" y="240" text-anchor="middle" font-size="42" font-weight="800" fill="#231303">' + face + '</text>' +
-      '<text x="' + (x + 66) + '" y="264" text-anchor="middle" font-size="14" fill="#6b5320">' + sub + '</text>' +
-      '<text x="' + (x + 66) + '" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#ffd166">' + esc(label) + '</text>' +
-      '</g>';
+      '<text x="' + (x + 66) + '" y="270" text-anchor="middle" font-size="14" fill="#6b5320">' + sub + '</text>' +
+      '<text x="' + (x + 66) + '" y="180" text-anchor="middle" font-size="18" font-weight="700" fill="#ffd166">' + esc(label) + '</text>' +
+      ribbon + '</g>';
   }
 
   // Two short lines: the pill lives in the centre lane between the hulls,
@@ -212,12 +277,12 @@
   function reasonPill(log, st, cursor) {
     var lines = reasonLines(log, st, cursor);
     var longest = Math.max(lines[0].length, lines[1].length);
-    var font = Math.min(18, Math.floor(372 / (longest * 0.56)));
-    return '<rect x="424" y="360" width="396" height="52" rx="16" ' +
+    var font = Math.min(20, Math.floor(404 / (longest * 0.56)));
+    return '<rect x="407" y="358" width="430" height="56" rx="16" ' +
       'fill="rgba(4,20,14,0.92)" stroke="#2a9d8f" stroke-width="1.5"/>' +
-      '<text x="622" y="383" text-anchor="middle" font-size="' + font +
+      '<text x="622" y="384" text-anchor="middle" font-size="' + font +
       '" font-weight="800" fill="#7bf1a8">' + esc(lines[0]) + '</text>' +
-      '<text x="622" y="404" text-anchor="middle" font-size="15" ' +
+      '<text x="622" y="406" text-anchor="middle" font-size="16" ' +
       'font-weight="700" fill="#b8f4cf">' + esc(lines[1]) + '</text>';
   }
 
@@ -296,24 +361,75 @@
         '<linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">' +
           '<stop offset="0" stop-color="#1b425f"/><stop offset="0.55" stop-color="#10283e"/>' +
           '<stop offset="1" stop-color="#081a2c"/></linearGradient>' +
+        '<linearGradient id="hullL" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#5a2c1c"/><stop offset="0.55" stop-color="#3a1d16"/>' +
+          '<stop offset="1" stop-color="#1d0f0c"/></linearGradient>' +
+        '<linearGradient id="hullR" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#14505a"/><stop offset="0.55" stop-color="#0d3440"/>' +
+          '<stop offset="1" stop-color="#061c26"/></linearGradient>' +
       '</defs>' +
-      '<rect width="1244" height="470" fill="url(#sky)"/>' + stars() +
+      '<rect width="1244" height="470" fill="#081c30"/>' + stars() +
+      '<circle cx="1130" cy="62" r="46" fill="#f4ecd9" opacity="0.14"/>' +
       '<circle cx="1130" cy="62" r="30" fill="#f4ecd9"/><circle cx="1118" cy="54" r="26" fill="#0a2438" opacity="0.35"/>' +
-      '<path d="M0 300 L90 300 L90 238 L150 238 L150 300 L250 300 L250 262 L330 262 L330 300 ' +
-        'L920 300 L920 252 L1000 252 L1000 300 L1090 300 L1090 228 L1160 228 L1160 300 L1244 300 L1244 470 L0 470 Z" fill="#07182a" opacity="0.75"/>' +
-      '<rect y="392" width="1244" height="78" fill="url(#sea)"/>' +
+      // layered harbour depth: far skyline with rim-lit roofs and lit
+      // windows, distant crane silhouettes, warehouse row, then water
+      '<g fill="#0e2c47"><path d="M0 336 L0 238 L64 238 L64 286 L128 286 L128 222 L196 222 L196 336 Z"/>' +
+      '<path d="M1048 336 L1048 252 L1128 252 L1128 288 L1190 288 L1190 232 L1244 232 L1244 336 Z"/>' +
+      '<path d="M300 336 L300 282 L428 282 L428 336 ZM816 336 L816 282 L944 282 L944 336 Z"/></g>' +
+      '<g stroke="#4a7a9e" stroke-width="3" fill="none">' +
+      '<path d="M0 238 L64 238 L64 286 L128 286 L128 222 L196 222"/>' +
+      '<path d="M1048 252 L1128 252 L1128 288 L1190 288 L1190 232 L1244 232"/>' +
+      '<path d="M300 282 L428 282M816 282 L944 282"/></g>' +
+      '<g fill="#ffd166">' +
+      '<rect x="18" y="256" width="9" height="12"/><rect x="42" y="256" width="9" height="12"/><rect x="18" y="286" width="9" height="12" opacity="0.65"/>' +
+      '<rect x="146" y="242" width="9" height="12"/><rect x="168" y="242" width="9" height="12" opacity="0.7"/><rect x="146" y="272" width="9" height="12"/>' +
+      '<rect x="1070" y="268" width="9" height="12"/><rect x="1096" y="268" width="9" height="12" opacity="0.7"/><rect x="1208" y="250" width="9" height="12"/><rect x="1208" y="276" width="9" height="12"/>' +
+      '<rect x="330" y="298" width="10" height="12"/><rect x="362" y="298" width="10" height="12" opacity="0.7"/><rect x="394" y="298" width="10" height="12"/>' +
+      '<rect x="846" y="298" width="10" height="12"/><rect x="878" y="298" width="10" height="12" opacity="0.7"/><rect x="910" y="298" width="10" height="12"/></g>' +
+      '<g stroke="#123a55" stroke-width="7" stroke-linecap="round" fill="none">' +
+      '<path d="M238 336 L252 236 L356 258M252 236 L206 262"/>' +
+      '<path d="M1006 336 L992 226 L888 248M992 226 L1038 252"/></g>' +
+      '<g><polygon points="486,336 500,238 516,238 528,336" fill="#0d2a42"/>' +
+      '<polygon points="493,292 522,292 525,316 490,316" fill="#e63946" opacity="0.85"/>' +
+      '<polygon points="497,256 518,256 520,276 495,276" fill="#e63946" opacity="0.85"/>' +
+      '<rect x="496" y="222" width="24" height="18" rx="3" fill="#ffd166"/>' +
+      '<polygon points="520,231 622,196 622,266" fill="#ffd166" opacity="0.10"/>' +
+      '<path d="M492 222 L524 222 L508 206 Z" fill="#123653"/></g>' +
+      '<rect y="392" width="1244" height="78" fill="#0a2a42"/>' +
+      '<g fill="#ffb340" opacity="0.28">' +
+      '<rect x="20" y="398" width="7" height="26" rx="3"/><rect x="148" y="398" width="7" height="34" rx="3"/>' +
+      '<rect x="1072" y="398" width="7" height="28" rx="3"/><rect x="1210" y="398" width="7" height="36" rx="3"/>' +
+      '<rect x="1124" y="398" width="10" height="44" rx="4" opacity="0.7"/></g>' +
       '<g stroke="#ffb340" stroke-width="3" opacity="0.35" stroke-linecap="round">' +
         '<path d="M120 414 h90M180 436 h60M980 414 h110M1040 438 h70M560 424 h120"/></g>' +
       '<g stroke="#4cc9f0" stroke-width="2" opacity="0.3" stroke-linecap="round">' +
         '<path d="M300 424 h80M860 428 h90M420 448 h70M700 450 h80"/></g>' +
+      '<g stroke="#cfe6f2" stroke-width="2" opacity="0.20" stroke-linecap="round" fill="none">' +
+        '<path d="M60 404 q30 -7 60 0M470 440 q30 -7 60 0M760 412 q30 -7 60 0M1120 448 q30 -7 60 0"/></g>' +
+      // foreground quay corners: near layer framing the diorama
+      '<g><polygon points="0,470 0,442 210,456 300,470" fill="#04101d" opacity="0.85"/>' +
+      '<polygon points="1244,470 1244,438 1020,454 940,470" fill="#04101d" opacity="0.85"/>' +
+      '</g>' +
       crane(0) + crane(1) +
-      // control tower
-      '<g><rect x="592" y="150" width="60" height="186" fill="#0d2a42" stroke="#27506e"/>' +
-      '<rect x="566" y="92" width="112" height="62" rx="8" fill="#123653" stroke="#ffb340" stroke-width="2"/>' +
-      '<rect x="578" y="104" width="88" height="30" rx="4" fill="#ffd166" opacity="0.9"/>' +
-      '<path d="M622 92 L622 58" stroke="#35607f" stroke-width="4"/>' +
-      '<circle cx="622" cy="54" r="6" fill="#e63946"/>' +
-      '<text x="622" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#ffd166">CONTROL</text></g>' +
+      // harbour control tower: glass cabin, operator silhouette, lit shaft
+      '<g>' +
+      '<polygon points="566,154 518,196 566,196" fill="#ffd166" opacity="0.08"/>' +
+      '<polygon points="678,154 726,196 678,196" fill="#ffd166" opacity="0.08"/>' +
+      '<rect x="594" y="150" width="56" height="186" fill="#0d2a42" stroke="#27506e"/>' +
+      '<rect x="606" y="170" width="12" height="16" fill="#ffd166" opacity="0.85"/><rect x="626" y="170" width="12" height="16" fill="#9fc3d8" opacity="0.7"/>' +
+      '<rect x="606" y="202" width="12" height="16" fill="#9fc3d8" opacity="0.7"/><rect x="626" y="202" width="12" height="16" fill="#ffd166" opacity="0.85"/>' +
+      '<rect x="606" y="234" width="12" height="16" fill="#ffd166" opacity="0.6"/><rect x="626" y="234" width="12" height="16" fill="#ffd166" opacity="0.85"/>' +
+      '<rect x="606" y="266" width="12" height="16" fill="#9fc3d8" opacity="0.6"/><rect x="626" y="266" width="12" height="16" fill="#9fc3d8" opacity="0.7"/>' +
+      '<rect x="560" y="92" width="124" height="64" rx="9" fill="#123653" stroke="#ffb340" stroke-width="2.5"/>' +
+      '<rect x="570" y="102" width="104" height="36" rx="5" fill="#ffe9a8"/>' +
+      '<path d="M596 102v36M622 102v36M648 102v36" stroke="#123653" stroke-width="4"/>' +
+      '<circle cx="609" cy="120" r="7" fill="#231303"/><path d="M598 138 q11 -12 22 0 Z" fill="#231303"/>' +
+      '<circle cx="640" cy="122" r="6" fill="#5a3a10"/><path d="M631 138 q9 -10 18 0 Z" fill="#5a3a10"/>' +
+      '<rect x="570" y="142" width="104" height="9" fill="#ffb340"/>' +
+      '<path d="M622 92 L622 60" stroke="#35607f" stroke-width="4"/>' +
+      '<path d="M622 66 L652 58" stroke="#9fc3d8" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="622" cy="54" r="12" fill="#e63946" opacity="0.25"/><circle cx="622" cy="54" r="6" fill="#e63946"/>' +
+      '<text x="622" y="84" text-anchor="middle" font-size="15" font-weight="800" letter-spacing="2" fill="#ffd166">CONTROL</text></g>' +
       ship(0, st.seatBots[0], 0, st.score[0], st.capacity[0],
         !!(row && row.winnerSeat === 0 && row.leg === st.leg)) +
       ship(1, st.seatBots[1], 1, st.score[1], st.capacity[1],
@@ -485,7 +601,7 @@
     var maxPoints = Math.max.apply(null, table.map(function (r) { return r.points; }));
     document.querySelector('#leaderboard-table tbody').innerHTML =
       table.map(function (row, i) {
-        return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(row.name) + '</strong></td>' +
+        return '<tr' + (i === 0 ? ' class="champion"' : '') + '><td>' + (i + 1) + '</td><td><strong>' + esc(row.name) + (i === 0 ? ' ♛' : '') + '</strong></td>' +
           '<td>' + row.duels + '</td><td class="win">' + row.wins + '</td>' +
           '<td>' + row.draws + '</td><td class="lose">' + row.losses + '</td>' +
           '<td><strong>' + row.points + '</strong></td>' +
@@ -497,6 +613,14 @@
       return '<div class="bot-card"><h3>' + esc(BA.botLabel(bot)) + '</h3><p>' +
         esc(bot.role) + '</p></div>';
     }).join('');
+    // Developer proof, computed live by the engine: the pasted example bot
+    // really plays the exhibition league, it is not a caption.
+    var fox = BA.runExhibition(
+      BA.botFromConfig({ name: 'HarbourFox', margin: 5, minProfit: 3 }), seeds);
+    $('dev-proof-result').innerHTML =
+      '<strong>HarbourFox entered:</strong> ' + fox.wins + 'W · ' + fox.draws +
+      'D · ' + fox.losses + 'L — <strong>' + fox.points + ' pts</strong>, avg ' +
+      fox.averageScore.toFixed(1) + ' over ' + fox.duels + ' duels vs all 6 bots.';
   }
 
   function versionOpponents(botX, botY) {
@@ -536,9 +660,20 @@
           '<td class="' + (row.diff > 0 ? 'win' : row.diff < 0 ? 'lose' : '') + '">' +
             (row.diff > 0 ? '+' : '') + row.diff + '</td></tr>';
       }).join('');
+    // Interleave opponents so the visible rows are not all one opponent;
+    // the full list still follows on scroll.
+    var changedDisplay = [];
+    var byOpponent = opponents.map(function (id) {
+      return result.changedOrders.filter(function (r) { return r.opponent === id; });
+    });
+    for (var round = 0; changedDisplay.length < result.changedOrders.length; round++) {
+      byOpponent.forEach(function (list) {
+        if (list[round]) changedDisplay.push(list[round]);
+      });
+    }
     document.querySelector('#version-changed tbody').innerHTML =
-      result.changedOrders.length
-        ? result.changedOrders.map(function (row) {
+      changedDisplay.length
+        ? changedDisplay.map(function (row) {
             return '<tr><td>' + esc(botName(row.opponent)) + '</td>' +
               '<td>' + esc(row.seed) + ' · L' + row.leg + ' #' + (row.index + 1) + '</td>' +
               '<td>' + row.size + 'u · ceil ' + row.ceiling + '</td>' +
@@ -603,6 +738,23 @@
   });
   $('replay-scrubber').addEventListener('input', function () {
     replay.goTo(Number(this.value));
+  });
+  $('custom-bot-enter').addEventListener('click', function () {
+    var out = $('custom-bot-result');
+    try {
+      var bot = BA.botFromConfig(JSON.parse($('custom-bot-json').value));
+      var row = BA.runExhibition(bot);
+      out.className = 'import-status ok';
+      out.innerHTML = '<strong>' + esc(bot.name) + ' entered the exhibition league:</strong> ' +
+        row.wins + 'W · ' + row.draws + 'D · ' + row.losses + 'L — ' + row.points +
+        ' pts, avg ' + row.averageScore.toFixed(1) + ' over ' + row.duels + ' duels. ' +
+        row.perOpponent.map(function (sub) {
+          return esc(botName(sub.opponent)) + ' ' + sub.wins + '-' + sub.draws + '-' + sub.losses;
+        }).join(' · ');
+    } catch (err) {
+      out.className = 'import-status error';
+      out.textContent = 'Bot config rejected: ' + err.message;
+    }
   });
   $('version-run').addEventListener('click', renderVersion);
   $('version-x').addEventListener('change', renderVersion);
